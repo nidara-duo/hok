@@ -604,7 +604,7 @@ pub fn install(session: &Session, queries: &[&str], options: &[SyncOption]) -> F
             for (filename, url) in filenames.iter().zip(urls.iter()) {
                 let src = config.cache_path().join(filename);
                 if internal::archive::is_archive_url(url) {
-                    internal::archive::extract(&src, &staging_dir)?;
+                    internal::archive::extract(&src, &staging_dir, config.use_external_7zip())?;
                 } else {
                     let real_filename = url
                         .split('/')

@@ -289,6 +289,12 @@ impl Config {
         self.use_isolated_path.as_ref()
     }
 
+    /// Get the `use_external_7zip` config.
+    #[inline]
+    pub fn use_external_7zip(&self) -> bool {
+        self.use_external_7zip.unwrap_or_default()
+    }
+
     /// Update config key with new value.
     pub(crate) fn set(&mut self, key: &str, value: &str) -> Fallible<()> {
         let is_unset = value.is_empty();
