@@ -135,7 +135,19 @@ fn collect_package_state(
             state.flags.push(PackageStateFlag::Held);
         }
 
-        if let Some(bucket_name) = info.bucket() {
+        let bucket_name = info
+            .bucket()
+            .or_else(|| info.url().and_then(|url| extract_bucket_from_url(url)))
+            .or_else(|| {
+                bucket_cache.iter().find_map(|(name, bucket)| {
+                    bucket
+                        .as_ref()
+                        .and_then(|b| b.path_of_manifest(app_name))
+                        .map(|_| name.as_str())
+                })
+            });
+
+        if let Some(bucket_name) = bucket_name {
             state.bucket = bucket_name.to_owned();
             if let Some(Some(bucket)) = bucket_cache.get(bucket_name) {
                 if let Some(origin_path) = bucket.path_of_manifest(app_name) {
@@ -162,6 +174,18 @@ fn collect_package_state(
     }
 
     Ok(Some(state))
+}
+
+fn extract_bucket_from_url(url: &str) -> Option<&str> {
+    let path = std::path::Path::new(url);
+    let components: Vec<_> = path.iter().map(|c| c.to_str().unwrap_or("")).collect();
+    // Scoop stores manifests at: <root>\buckets\<bucket_name>\bucket\<package>.json
+    // or: <root>\buckets\<bucket_name>\<package>.json
+    if let Some(pos) = components.iter().position(|c| c == &"buckets") {
+        components.get(pos + 1).copied()
+    } else {
+        None
+    }
 }
 
 fn detect_missing_dependencies(manifest: &Manifest, installed: &HashSet<String>) -> Vec<String> {
