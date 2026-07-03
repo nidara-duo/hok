@@ -1,12 +1,12 @@
 use curl::easy::{Easy, List};
 use curl::multi::Multi;
-use flume::Sender;
 use once_cell::unsync::OnceCell;
 use std::{
+    cell::Cell,
     collections::HashMap,
     fs::{File, OpenOptions},
     io::Write,
-    time::Duration,
+    time::{Duration, Instant},
 };
 use tracing::debug;
 
@@ -245,16 +245,23 @@ impl<'a> PackageSet<'a> {
                     let ident = cache.package.ident();
                     let url = dlinfo.url.to_owned();
                     let fname = filename.to_owned();
+                    let throttle = Cell::new(Instant::now());
                     easy.progress(true)?;
                     easy.progress_function(move |dltotal, dlnow, _, _| {
-                        progress(
-                            tx.clone(),
-                            ident.to_owned(),
-                            url.to_owned(),
-                            fname.to_owned(),
-                            dltotal,
-                            dlnow,
-                        )
+                        if throttle.get().elapsed() < Duration::from_millis(100) {
+                            return true;
+                        }
+                        throttle.set(Instant::now());
+
+                        let ctx = PackageDownloadProgressContext {
+                            ident: ident.clone(),
+                            url: url.clone(),
+                            filename: fname.clone(),
+                            dltotal: dltotal as u64,
+                            dlnow: dlnow as u64,
+                        };
+                        let _ = tx.try_send(Event::PackageDownloadProgress(ctx));
+                        true
                     })?;
                 }
 
@@ -305,7 +312,7 @@ impl<'a> PackageSet<'a> {
             }
 
             if alive {
-                self.multi.wait(&mut [], Duration::from_secs(5))?;
+                self.multi.wait(&mut [], Duration::from_millis(100))?;
             }
         }
 
@@ -467,29 +474,6 @@ pub struct PackageDownloadProgressContext {
 
     /// Downloaded bytes.
     pub dlnow: u64,
-}
-
-/// Report package download progress.
-fn progress(
-    tx: Sender<Event>,
-    ident: String,
-    url: String,
-    filename: String,
-    dltotal: f64,
-    dlnow: f64,
-) -> bool {
-    let ctx = PackageDownloadProgressContext {
-        ident,
-        url,
-        filename,
-        dltotal: dltotal as u64,
-        dlnow: dlnow as u64,
-    };
-
-    // TODO: progress threshold
-    // it's not that efficient to send progress event to report every progress
-    // change.
-    tx.send(Event::PackageDownloadProgress(ctx)).is_ok()
 }
 
 // #[derive(Debug)]

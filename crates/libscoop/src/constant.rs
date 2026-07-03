@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use std::iter::FromIterator;
 
 /// Default capacity of the event bus.
-pub static EVENT_BUS_CAPACITY: usize = 20;
+pub static EVENT_BUS_CAPACITY: usize = 256;
 
 /// Default user agent for HTTP requests.
 pub static DEFAULT_USER_AGENT: &str = "Scoop/1.0 (+http://scoop.sh/)";
