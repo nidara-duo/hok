@@ -135,7 +135,8 @@ mod tests {
         fs::write(src_dir.join("hello.txt"), "Hello, Native 7z!").unwrap();
 
         // Compress
-        sevenz_rust2::compress_to_path(&src_dir, &archive_path).expect("Failed to compress test archive");
+        sevenz_rust2::compress_to_path(&src_dir, &archive_path)
+            .expect("Failed to compress test archive");
 
         // Decompress
         extract(&archive_path, &dest_dir, false).expect("Failed to natively extract archive");
@@ -154,7 +155,10 @@ mod tests {
                     println!("Extracted item: {:?}", entry.path());
                 }
             }
-            panic!("Extracted file hello.txt not found in dest_dir {:?}", dest_dir);
+            panic!(
+                "Extracted file hello.txt not found in dest_dir {:?}",
+                dest_dir
+            );
         };
 
         let content = fs::read_to_string(extracted_file).unwrap();
@@ -166,7 +170,10 @@ mod tests {
 
     fn rand_name() -> String {
         use std::time::{SystemTime, UNIX_EPOCH};
-        let start = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let start = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
         format!("{:x}", start)
     }
 }
