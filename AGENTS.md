@@ -12,6 +12,11 @@ cargo clippy --fix --allow-dirty
 If clippy introduces changes, re-run `cargo fmt` afterwards.  
 Only commit when both pass without warnings.
 
+## Push policy
+
+Never push to remote unless explicitly asked.  
+Commit locally only — the user decides when to push.
+
 ## Commit message format
 
 ```
