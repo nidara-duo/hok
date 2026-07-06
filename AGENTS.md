@@ -5,8 +5,8 @@
 Before every commit, run **both** in order:
 
 ```sh
-cargo fmt
 cargo clippy --fix --allow-dirty
+cargo fmt
 ```
 
 If clippy introduces changes, re-run `cargo fmt` afterwards.  
