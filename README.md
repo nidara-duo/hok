@@ -1,5 +1,9 @@
 # hok (Turbo Edition)
 
+> [!IMPORTANT]
+> **Development of this project has been discontinued.**
+> All further development has been moved to the new repository: [github.com/nidara-duo/rake](https://github.com/nidara-duo/rake).
+
 > Hok is a high-performance CLI implementation of [Scoop](https://scoop.sh/) written in Rust.
 
 ---
